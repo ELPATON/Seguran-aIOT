@@ -1,4 +1,3 @@
-
 const MODO_DEMO = !window.SUPABASE_URL || window.SUPABASE_URL.startsWith("COLE");
 const db = MODO_DEMO ? null : window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
@@ -68,7 +67,7 @@ function desenharListaAlertas() {
 }
 
 function desenharCamera() {
-  const e = eventos.find((ev) => urlSegura(ev.imagem));
+  const e = eventos.find((ev) => (ev.imagem || "").startsWith("data:image/"));
   $("camera-box").innerHTML = e
     ? `<p>Última imagem da ${esc(e.camera)} (${dataBR(e.criado_em)} ${horaBR(e.criado_em)})</p><img class="camera-img" src="${esc(urlSegura(e.imagem))}" alt="Última imagem da câmera">`
     : "<p>Nenhuma imagem recebida ainda.</p>";
@@ -132,12 +131,11 @@ async function simularEvento() {
   if (!monitoramento) { $("msg-config").textContent = "Ative o monitoramento para simular eventos."; return; }
   const tipos = ["Pessoa detectada", "Movimento detectado", "Porta aberta"];
   const locais = ["Sala de estar", "Garagem", "Entrada", "Quintal"];
-  const fotos = ["img/imagem1.png", "img/imagem2.jpg"];
   const novo = {
     evento: tipos[Math.floor(Math.random() * tipos.length)],
     local: locais[Math.floor(Math.random() * locais.length)],
     camera: "CAM-01", acao: "necessaria",
-    imagem: fotos[Math.floor(Math.random() * fotos.length)]
+    imagem: ""
   };
   $("msg-config").textContent = "";
   if (MODO_DEMO) {
